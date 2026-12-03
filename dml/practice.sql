@@ -57,14 +57,3 @@ WHERE  e_id IN (110,111);
 -- DELETE (DML): Specific rows delete kare chhe; WHERE chale; table rahe.
 DELETE FROM employee WHERE E_id = 112;
 
--- TRUNCATE (DDL): Badhi rows ek sathe delete kare chhe; WHERE nahi; table rahe.
-TRUNCATE TABLE employee;
-
--- DROP (DDL): Aakhu table j delete kare chhe; pachhi table nathi rehtu.
-DROP TABLE employee;
-
-
-
-
-  
-WHERE e_id IN (110,111);
