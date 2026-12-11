@@ -44,52 +44,117 @@ VALUES
  /*all customers and all orders associat with them means all 
  customers have to prsent if they dont have their orders then null*/
 
- SELECT c.customer_name,c.customer_id,o.order_id,o.order_date,o.total_amount FROM customers c
- LEFT JOIN ORDERS o ON c.customer_id = o.customer_id;
-
-SELECT
-  c.customer_id,
-  c.customer_name,
-  COUNT(o.order_id) AS order_count,
-  COALESCE(SUM(o.total_amount), 0) AS total_spent
-FROM customers c
-LEFT JOIN orders o
-  ON c.customer_id = o.customer_id
-GROUP BY c.customer_id, c.customer_name;
-
------Joining Customers, Orders, and Shipping---
-CREATE TABLE customers (
-  customer_id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  email VARCHAR(100),
-  city VARCHAR(50)
-);
+ SELECT c.customer_id,c.customer_name,o.order_id,o.order_date ,o.total_amount FROM customers 
+ AS c LEFT JOIN orders AS o ON  c.customer_id = o.customer_id WHERE o.order_id IS NULL;
 
 
+ /*SELECT c.customer_id,c.customer_name, COUNT(o.order_id) AS TOTAL_ORDER, 
+ IFNULL(SUM(O.total_amount),0 )AS total_spent FROM customers 
+ AS c LEFT JOIN orders AS o ON  c.customer_id = o.customer_id 
+ GROUP BY  c.customer_id,c.customer_name
+ ORDER BY C.customer_id ;*/
+-----------------IN pgsql ifnull not use insted of thst use coalesce()-----
+  
+SELECT c.customer_id,c.customer_name, COUNT(o.order_id) AS TOTAL_ORDER, 
+ COALESCE(SUM(O.total_amount),0 )AS total_spent FROM customers 
+ AS c LEFT JOIN orders AS o ON  c.customer_id = o.customer_id 
+ GROUP BY  c.customer_id,c.customer_name
+ ORDER BY C.customer_id ;---------- COALESCE IS USE FOR PUTTING O or anything inplace of NULL-----
+ 
+ 
+ DROP TABLE IF EXISTS shipping;
 
-CREATE TABLE shipping (
-  shipping_id SERIAL PRIMARY KEY,
-  order_id INT REFERENCES orders(order_id),
-  shipping_date DATE,
-  carrier VARCHAR(50),
-  tracking_number VARCHAR(100)
-);
+
+-------THIRD TABLE-------
+ CREATE TABLE shipping(
+    shipping_id INT PRIMARY KEY,
+    order_id    INT ,
+    shipping_date DATE,
+    carrier   VARCHAR(50),
+    tracking_number VARCHAR(50),
+    FOREIGN KEY(order_id) REFERENCES ORDERS(order_id)
+ )
+ INSERT INTO shipping (shipping_id,order_id,shipping_date,carrier,tracking_number)
+    VALUES
+       (1001,101,'2023-01-16','FedEX','FDX123456789'),
+       (1002,104,'2023-01-26','UPS','UPS987654321'),
+       (1003,105,'2023-02-02','USPS','USPS456789123');
+       SELECT * FROM shipping;
 
 
-SELECT
-  c.customer_id,
+ ----qes?
+ ----GET CUSTOMERS ,THEIR ORDERS, AND SHIPPING INFORMATION    --
+
+ SELECT
   c.customer_name,
   o.order_id,
   o.order_date,
   o.total_amount,
-  s.shipping_date,
   s.carrier,
   s.tracking_number
-FROM customers AS c
-LEFT JOIN orders AS o
-  ON c.customer_id = o.customer_id
-LEFT JOIN shipping AS s
-  ON o.order_id = s.order_id;
+
+  FROM
+        customers C 
+  LEFT JOIN 
+        orders O ON C.customer_id = O.customer_id
+  LEFT JOIN
+        shipping S ON O.order_id = S.order_id;
+
+        -----------Analyze NEW York customers and their orders history----
 
 
---------LEFT JOIN With Alias s----------
+  
+ SELECT
+  c.customer_name,
+  o.order_id,
+  o.order_date,
+  o.total_amount,
+  s.carrier,
+  s.tracking_number
+
+  FROM
+        customers C 
+  LEFT JOIN 
+        orders O ON C.customer_id = O.customer_id
+  LEFT JOIN
+        shipping S ON O.order_id = S.order_id WHERE CITY = 'New York';-------in efficient command bcs where run  after joining------
+
+
+--------MOST EFFICINT WAY---
+
+  SELECT
+  c.customer_name,
+  o.order_id,
+  o.order_date,
+  o.total_amount,
+  s.carrier,
+  s.tracking_number
+
+  FROM
+       (SELECT * FROM customers WHERE CITY = 'New York') C 
+  LEFT JOIN 
+        orders O ON C.customer_id = O.customer_id
+  LEFT JOIN
+        shipping S ON O.order_id = S.order_id ;
+
+
+
+        /*FIND CUSROMERS WHO haven't ordered in the past 30 days*/
+        --have never placed order, OR
+        -- Have placed ordes ,but none within the last 30 days
+
+SELECT 
+    c.customer_id,
+    c.customer_name,
+    MAX(o.order_date) as last_order_date
+FROM
+    customers c 
+LEFT JOIN 
+    orders o ON c.customer_id = o.customer_id
+GROUP BY     
+      c.customer_id,c.customer_name
+HAVING
+    MAX(o.order_date) IS NULL
+  OR MAX(o.order_date)::date < CURRENT_DATE - INTERVAL '30 days'
+  ORDER BY c.customer_id;
+  ---/*FOR MYSQL*/last_order_date IS NULL OR last_order_date < DATE_SUB(CURDATE(), INTERVAL 30 DAY);---
