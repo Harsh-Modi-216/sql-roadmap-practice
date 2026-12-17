@@ -44,3 +44,47 @@ SELECT product_name,
            ELSE 'Other Category'
        END AS category_type
 FROM products;
+
+/* 4. CASE with Multiple Columns (AND / OR) - Priority Restock Alert
+Flag products that need urgent restocking based on both quantity and price:
+- 'Urgent Restock' if quantity is less than 10 AND price is greater than 10,000.
+- 'Normal Restock' if quantity is less than 10 AND price is 10,000 or less.
+- 'Sufficient Stock' otherwise.
+*/
+SELECT product_name,
+       price,
+       quantity,
+       CASE
+           WHEN quantity < 10 AND price > 10000 THEN 'Urgent Restock'
+           WHEN quantity < 10 AND price <= 10000 THEN 'Normal Restock'
+           ELSE 'Sufficient Stock'
+       END AS restock_priority
+FROM products;
+
+/* 5. CASE with Discount Calculation - Final Selling Price
+Apply a tiered discount based on product price:
+- 15% discount if price >= 40,000.
+- 10% discount if price is between 10,000 and 39,999.
+- 5% discount if price < 10,000.
+*/
+SELECT product_name,
+       price,
+       CASE
+           WHEN price >= 40000 THEN ROUND(price * 0.85, 2)
+           WHEN price >= 10000 THEN ROUND(price * 0.90, 2)
+           ELSE ROUND(price * 0.95, 2)
+       END AS discounted_price
+FROM products;
+
+/* 6. CASE with Date Comparison - Product Age / Arrival Status
+Classify products based on when they were added:
+- 'New Arrival' if added in 2024 or later.
+- 'Older Stock' if added before 2024.
+*/
+SELECT product_name,
+       added_date,
+       CASE
+           WHEN added_date >= '2024-01-01' THEN 'New Arrival'
+           ELSE 'Older Stock'
+       END AS arrival_status
+FROM products;
