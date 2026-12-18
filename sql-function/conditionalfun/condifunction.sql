@@ -88,3 +88,33 @@ SELECT product_name,
            ELSE 'Older Stock'
        END AS arrival_status
 FROM products;
+//////
+-- COALESCE() (returns the first non-NULL value)
+SELECT product_id, product_name, temp_delta,
+ COALESCE(temp_delta, 0) AS safe_delta
+  FROM products;
+
+-- NULLIF() (returns NULL if two values are equal, otherwise returns the first)
+SELECT product_id, product_name, temp_delta,
+ NULLIF(temp_delta, 0.00) AS non_zero_delta
+  FROM products;
+
+-- -- NULLIF() to prevent divide-by-zero errors
+-- SELECT product_id, product_name, price,
+--  ROUND(price / NULLIF(temp_delta, 0.00), 2) AS price_per_delta
+--   FROM products;
+
+-- COALESCE() combined with NULLIF()
+SELECT product_id, product_name, temp_delta,
+ COALESCE(NULLIF(temp_delta, 0.00), -1.00) AS replaced_zero
+  FROM products;
+
+-- GREATEST() (returns the largest value from the list)
+SELECT product_id, product_name, price,
+ GREATEST(price, 100.00) AS min_floor_price
+  FROM products;
+
+-- LEAST() (returns the smallest value from the list)
+SELECT product_id, product_name, price,
+ LEAST(price, 500.00) AS capped_price
+  FROM products;

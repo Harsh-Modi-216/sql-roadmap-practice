@@ -18,3 +18,8 @@ CREATE TABLE projects (
     title           VARCHAR(80) NOT NULL,
     marks           INT NOT NULL CHECK(marks BETWEEN 0 AND 100)
 );
+
+select * from tb_customer_data;
+select * from tb_product_info;
+select * from tb_order_details;
+
