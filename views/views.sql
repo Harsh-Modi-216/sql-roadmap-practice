@@ -75,8 +75,22 @@ select * from order_summary;
  create ROLE james
  LOGIN
  PASSWORD 'james';
+ grant select on order_summary to james;
 
 -- Creates or replaces the order_summary view with order ID, order date, product name, customer name, and discounted cost
+
+CREATE OR REPLACE VIEW order_summary AS
+SELECT
+    o.ord_id,
+    o.date ,
+    p.prod_name,
+    c.cust_name,
+    (p.price * o.quantity) - ((p.price * o.quantity) * COALESCE(o.disc_percent, 0)::numeric / 100) AS cost
+FROM tb_customer_data c
+JOIN tb_order_details o ON o.cust_id = c.cust_id
+JOIN tb_product_info p ON p.prod_id = o.prod_id;
+
+
 CREATE OR REPLACE VIEW order_summary AS
 SELECT
     o.ord_id,
@@ -84,9 +98,30 @@ SELECT
     p.prod_name,
     c.cust_name,
     (p.price * o.quantity) - ((p.price * o.quantity) * COALESCE(o.disc_percent, 0)::numeric / 100) AS cost
+   
 FROM tb_customer_data c
 JOIN tb_order_details o ON o.cust_id = c.cust_id
 JOIN tb_product_info p ON p.prod_id = o.prod_id;
+
+--in view
+--u can't  change the column name 
+--u can't  change the datatype 
+--u can't  change order of column 
+CREATE OR REPLACE VIEW order_summary AS
+SELECT
+    o.ord_id,
+    o.date ,
+    p.prod_name,
+    c.cust_name,
+    (p.price * o.quantity) - ((p.price * o.quantity) * COALESCE(o.disc_percent, 0)::numeric / 100) AS cost
+   ,c.cust_id
+FROM tb_customer_data c
+JOIN tb_order_details o ON o.cust_id = c.cust_id
+JOIN tb_product_info p ON p.prod_id = o.prod_id;
+
+
+
+select * from order_summary;
 
 alter view order_summary rename column date to order_date;
 
@@ -95,3 +130,39 @@ alter view order_summary rename  to order_summary_2;
 
 select * from  order_summary_2;
 
+drop view order_summary_2;
+
+
+create VIEW expensive_products as 
+select * from tb_product_info where price> 1000;
+
+
+select * from expensive_products;
+ 
+alter table  tb_product_info add column prod_config varchar(100)
+
+insert into tb_product_info 
+VALUES ('P10','TEST',1200, NULL);
+
+UPDATE tb_product_info
+SET price = 1500
+WHERE prod_id = 'P10';
+
+UPDATE tb_product_info
+SET brand = 'test'
+WHERE prod_id = 'P10';
+
+select * FROM tb_product_info;
+
+--UPDATABLE VIEWS
+-- 1) Views should be created using 1 table/view only
+CREATE OR REPLACE VIEW expensive_products AS
+SELECT *
+FROM tb_product_info
+WHERE price > 1000;
+
+SELECT * FROM expensive_products;
+
+UPDATE expensive_products
+set  prod_name = 'Airpods Pro' , brand ='Apple'
+where prod_id = 'P10';

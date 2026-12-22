@@ -1,7 +1,7 @@
 
 select * from tb_customer_data;
 select * from tb_product_info;
-select * from tb_order_details;
+select * from tb_order_details
 
 CREATE VIEW  order_summary AS
 SELECT
